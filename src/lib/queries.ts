@@ -93,10 +93,26 @@ async function attachDepartures(list: Retreat[], includeHidden = false): Promise
   });
 }
 
+/**
+ * For lists and optional extras on public pages: if the database is unreachable (down, or over
+ * its quota) the section shows its empty state instead of taking the whole page down. Pages for
+ * a single item (a retreat, a post) still fail loudly so they never turn into a false "not found".
+ */
+async function soft<T>(what: string, fallback: T, run: () => Promise<T>): Promise<T> {
+  try {
+    return await run();
+  } catch (err) {
+    console.error(`${what} unavailable, showing empty:`, err instanceof Error ? err.message : err);
+    return fallback;
+  }
+}
+
 export async function listRetreats(): Promise<RetreatCard[]> {
   await connection();
-  const rows = await db.select().from(retreats).where(isLive(retreats)).orderBy(asc(retreats.sortOrder), desc(retreats.createdAt));
-  return attachDepartures(rows);
+  return soft("listRetreats", [], async () => {
+    const rows = await db.select().from(retreats).where(isLive(retreats)).orderBy(asc(retreats.sortOrder), desc(retreats.createdAt));
+    return attachDepartures(rows);
+  });
 }
 
 export async function getRetreatBySlug(slug: string, opts: { preview?: boolean } = {}) {
@@ -141,23 +157,27 @@ export async function getBookingSelection(optionId: string) {
 
 export async function listPosts(type: (typeof posts.$inferSelect)["type"], opts: { topic?: string; limit?: number } = {}) {
   await connection();
-  const rows = await db
-    .select({ post: posts, cover: media })
-    .from(posts)
-    .leftJoin(media, eq(posts.coverMediaId, media.id))
-    .where(and(eq(posts.type, type), isLive(posts), opts.topic ? eq(posts.topic, opts.topic) : undefined))
-    .orderBy(desc(sql`coalesce(${posts.publishAt}, ${posts.createdAt})`))
-    .limit(opts.limit ?? 100);
-  return rows.map((r) => ({ ...r.post, cover: r.cover }));
+  return soft("listPosts", [], async () => {
+    const rows = await db
+      .select({ post: posts, cover: media })
+      .from(posts)
+      .leftJoin(media, eq(posts.coverMediaId, media.id))
+      .where(and(eq(posts.type, type), isLive(posts), opts.topic ? eq(posts.topic, opts.topic) : undefined))
+      .orderBy(desc(sql`coalesce(${posts.publishAt}, ${posts.createdAt})`))
+      .limit(opts.limit ?? 100);
+    return rows.map((r) => ({ ...r.post, cover: r.cover }));
+  });
 }
 
 export async function listTopics(type: (typeof posts.$inferSelect)["type"]) {
   await connection();
-  const rows = await db
-    .selectDistinct({ topic: posts.topic })
-    .from(posts)
-    .where(and(eq(posts.type, type), isLive(posts)));
-  return rows.map((r) => r.topic).filter(Boolean).sort();
+  return soft("listTopics", [], async () => {
+    const rows = await db
+      .selectDistinct({ topic: posts.topic })
+      .from(posts)
+      .where(and(eq(posts.type, type), isLive(posts)));
+    return rows.map((r) => r.topic).filter(Boolean).sort();
+  });
 }
 
 export async function getPost(type: (typeof posts.$inferSelect)["type"], slug: string, opts: { preview?: boolean } = {}) {
@@ -177,28 +197,34 @@ export function publishedAt(p: { publishAt: Date | null; createdAt: Date }) {
 
 export async function listVideos(opts: { kind?: "video" | "short"; topic?: string; limit?: number } = {}) {
   await connection();
-  return db
-    .select()
-    .from(videos)
-    .where(and(isLive(videos), opts.kind ? eq(videos.kind, opts.kind) : undefined, opts.topic ? eq(videos.topic, opts.topic) : undefined))
-    .orderBy(asc(videos.sortOrder), desc(sql`coalesce(${videos.publishAt}, ${videos.createdAt})`))
-    .limit(opts.limit ?? 100);
+  return soft("listVideos", [], async () => {
+    return db
+      .select()
+      .from(videos)
+      .where(and(isLive(videos), opts.kind ? eq(videos.kind, opts.kind) : undefined, opts.topic ? eq(videos.topic, opts.topic) : undefined))
+      .orderBy(asc(videos.sortOrder), desc(sql`coalesce(${videos.publishAt}, ${videos.createdAt})`))
+      .limit(opts.limit ?? 100);
+  });
 }
 
 export async function listHighlights() {
   await connection();
-  const rows = await db
-    .select({ h: highlights, m: media })
-    .from(highlights)
-    .leftJoin(media, eq(highlights.mediaId, media.id))
-    .where(isLive(highlights))
-    .orderBy(asc(highlights.sortOrder));
-  return rows.map((r) => ({ ...r.h, media: r.m }));
+  return soft("listHighlights", [], async () => {
+    const rows = await db
+      .select({ h: highlights, m: media })
+      .from(highlights)
+      .leftJoin(media, eq(highlights.mediaId, media.id))
+      .where(isLive(highlights))
+      .orderBy(asc(highlights.sortOrder));
+    return rows.map((r) => ({ ...r.h, media: r.m }));
+  });
 }
 
 export async function listGeneralFaqs() {
   await connection();
-  return db.select().from(faqs).where(and(sql`${faqs.retreatId} is null`, isLive(faqs))).orderBy(asc(faqs.sortOrder));
+  return soft("listGeneralFaqs", [], async () => {
+    return db.select().from(faqs).where(and(sql`${faqs.retreatId} is null`, isLive(faqs))).orderBy(asc(faqs.sortOrder));
+  });
 }
 
 export async function getPage(slug: string) {
@@ -210,20 +236,24 @@ export async function getPage(slug: string) {
 export async function getLivePostById(id: string | null | undefined) {
   if (!id) return null;
   await connection();
-  const [row] = await db
-    .select({ post: posts, cover: media })
-    .from(posts)
-    .leftJoin(media, eq(posts.coverMediaId, media.id))
-    .where(and(eq(posts.id, id), isLive(posts)))
-    .limit(1);
-  return row ? { ...row.post, cover: row.cover } : null;
+  return soft("getLivePostById", null, async () => {
+    const [row] = await db
+      .select({ post: posts, cover: media })
+      .from(posts)
+      .leftJoin(media, eq(posts.coverMediaId, media.id))
+      .where(and(eq(posts.id, id), isLive(posts)))
+      .limit(1);
+    return row ? { ...row.post, cover: row.cover } : null;
+  });
 }
 
 export async function getLiveVideoById(id: string | null | undefined) {
   if (!id) return null;
   await connection();
-  const [row] = await db.select().from(videos).where(and(eq(videos.id, id), isLive(videos))).limit(1);
-  return row ?? null;
+  return soft("getLiveVideoById", null, async () => {
+    const [row] = await db.select().from(videos).where(and(eq(videos.id, id), isLive(videos))).limit(1);
+    return row ?? null;
+  });
 }
 
 /** Latest of several short-post types (tips, affirmations, motivations). */
@@ -235,16 +265,18 @@ export async function latestShortPost() {
 /** A few other live posts of the given types, same topic first. */
 export async function relatedPosts(types: (typeof posts.$inferSelect)["type"][], exclude: string, topic: string | null, limit = 3) {
   await connection();
-  const rows = await db
-    .select({ post: posts, cover: media })
-    .from(posts)
-    .leftJoin(media, eq(posts.coverMediaId, media.id))
-    .where(and(inArray(posts.type, types), isLive(posts), ne(posts.id, exclude)))
-    .orderBy(desc(sql`coalesce(${posts.publishAt}, ${posts.createdAt})`))
-    .limit(40);
-  const all = rows.map((r) => ({ ...r.post, cover: r.cover }));
-  const same = topic ? all.filter((p) => p.topic === topic) : [];
-  return [...same, ...all.filter((p) => !same.includes(p))].slice(0, limit);
+  return soft("relatedPosts", [], async () => {
+    const rows = await db
+      .select({ post: posts, cover: media })
+      .from(posts)
+      .leftJoin(media, eq(posts.coverMediaId, media.id))
+      .where(and(inArray(posts.type, types), isLive(posts), ne(posts.id, exclude)))
+      .orderBy(desc(sql`coalesce(${posts.publishAt}, ${posts.createdAt})`))
+      .limit(40);
+    const all = rows.map((r) => ({ ...r.post, cover: r.cover }));
+    const same = topic ? all.filter((p) => p.topic === topic) : [];
+    return [...same, ...all.filter((p) => !same.includes(p))].slice(0, limit);
+  });
 }
 
 /** Find a tip, affirmation or motivation by slug. */

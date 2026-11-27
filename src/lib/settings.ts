@@ -1,5 +1,6 @@
 import "server-only";
 import { connection } from "next/server";
+import { revalidateTag, unstable_cache } from "next/cache";
 import { eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
 import { media, settings } from "@/db/schema";
@@ -138,10 +139,33 @@ export const DEFAULTS = {
 
 export type SettingsKey = keyof typeof DEFAULTS;
 
+/**
+ * Settings are read on almost every page (the layout needs contact and site), so they are cached
+ * across requests instead of querying the database each time. Saving in Admin clears the cache
+ * straight away; the hourly refresh is only a safety net. If the database is unreachable, the
+ * last cached value keeps being served, and with no cached value the defaults are used, so the
+ * site stays up when the database is down or over its quota.
+ */
+const SETTINGS_TAG = "settings";
+const readSetting = unstable_cache(
+  async (key: string) => {
+    const [row] = await db.select({ value: settings.value }).from(settings).where(eq(settings.key, key)).limit(1);
+    return (row?.value as object | undefined) ?? null;
+  },
+  // The deployment id is part of the key so a new deploy (which may sync content/site/*.md) reads fresh.
+  ["setting-v1", process.env.VERCEL_DEPLOYMENT_ID ?? process.env.VERCEL_GIT_COMMIT_SHA ?? "local"],
+  { tags: [SETTINGS_TAG], revalidate: 3600 },
+);
+
 export async function getSetting<K extends SettingsKey>(key: K): Promise<(typeof DEFAULTS)[K]> {
-  await connection(); // always read fresh — settings change without a deploy
-  const [row] = await db.select().from(settings).where(eq(settings.key, key)).limit(1);
-  return { ...DEFAULTS[key], ...((row?.value as object) ?? {}) } as (typeof DEFAULTS)[K];
+  await connection(); // pages stay dynamic, so a settings change shows without a deploy
+  let value: object | null = null;
+  try {
+    value = await readSetting(key);
+  } catch (err) {
+    console.error(`Settings "${key}" unavailable, using defaults:`, err instanceof Error ? err.message : err);
+  }
+  return { ...DEFAULTS[key], ...(value ?? {}) } as (typeof DEFAULTS)[K];
 }
 
 export async function saveSetting<K extends SettingsKey>(key: K, value: (typeof DEFAULTS)[K]) {
@@ -149,6 +173,7 @@ export async function saveSetting<K extends SettingsKey>(key: K, value: (typeof 
     .insert(settings)
     .values({ key, value })
     .onConflictDoUpdate({ target: settings.key, set: { value, updatedAt: new Date() } });
+  revalidateTag(SETTINGS_TAG, { expire: 0 });
 }
 
 export async function getMediaMap(ids: (string | null | undefined)[]) {
