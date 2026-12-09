@@ -31,7 +31,7 @@ export default async function TarotPage() {
   const deck = rx.deep(FULL_DECK), depth = rx.deep(TAROT_DEPTH), spreads = rx.deep(SPREADS);
   return (
     <>
-      <PageHero image="crownPortrait" eyebrow={t("Tarot")} title={t("Card of the day")} intro={rx("One card from the full 78-card deck for everyone today — and a three-card reading of your own. For reflection, intuition and a little magic.")}>
+      <PageHero image="eventTarot" eyebrow={t("Tarot")} title={t("Card of the day")} intro={rx("One card from the full 78-card deck for everyone today — and a three-card reading of your own. For reflection, intuition and a little magic.")}>
         <a href="#reading" className="btn-outline mt-7">{t("Get a three-card reading ↓")}</a>
       </PageHero>
 

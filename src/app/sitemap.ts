@@ -19,6 +19,7 @@ const STATIC: [string, Entry["changeFrequency"], number][] = [
   ["/retreats", "weekly", 0.9],
   ["/services", "monthly", 0.8],
   ["/about", "monthly", 0.8],
+  ["/gallery", "monthly", 0.6],
   ["/tarot", "daily", 0.8],
   ["/moon", "daily", 0.8],
   ["/birth-chart", "monthly", 0.9],

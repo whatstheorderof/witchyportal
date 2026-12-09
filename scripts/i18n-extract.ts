@@ -10,7 +10,7 @@
  * Interface strings: literal t("…") and msg("…") calls in src/ (not admin).
  * Content strings: the Phase 1 content in the database (retreats, settings,
  * highlights, policy pages, FAQs, booking options) and /content/services.ts,
- * craft.ts and socials.ts. Needs DATABASE_URL for the database part.
+ * craft.ts, gallery.ts and socials.ts. Needs DATABASE_URL for the database part.
  */
 import { readFileSync, readdirSync, statSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import path from "node:path";
@@ -65,6 +65,8 @@ async function fromContentFiles() {
   addAll(services);
   const { craft } = await import(path.join(ROOT, "content/craft.ts"));
   for (const c of craft) addAll(c.alt);
+  const { eventPhotos } = await import(path.join(ROOT, "content/gallery.ts"));
+  for (const p of eventPhotos) addAll(p.alt);
   const { socials } = await import(path.join(ROOT, "content/socials.ts"));
   for (const s of socials) { addAll(s.label); addAll(s.description); }
   const { testimonials } = await import(path.join(ROOT, "content/testimonials.ts"));

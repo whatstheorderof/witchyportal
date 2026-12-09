@@ -23,6 +23,12 @@ export const FALLBACK_IMAGES = {
   hornsPortrait: { url: "/images/horns-portrait-beach.jpg", alt: "Yulia wearing horns and sheer black sleeves on the beach, one hand raised", width: 1603, height: 2400 },
   cape: { url: "/images/cape-walk-sea.jpg", alt: "A horned figure walking towards the sea in a long sheer black cape", width: 2400, height: 1603 },
   crown: { url: "/images/crown-dusk-shore.jpg", alt: "Yulia in a jewelled crown and sheer black sleeves on the shore at dusk", width: 2400, height: 1603 },
+  eventCandle: { url: "/images/events/candle-window.jpg", alt: "Yulia in a red cape, lace mask and golden crown, holding a lit red candle beside a tall stained-glass window", width: 1336, height: 2000 },
+  eventCandleClose: { url: "/images/events/candle-closeup.jpg", alt: "Yulia in a lace mask and golden crown, holding out a lit red candle, one hand raised", width: 1336, height: 2000 },
+  eventBeckon: { url: "/images/events/beckoning.jpg", alt: "Yulia in a red cape and lace mask beckoning with both hands in front of a row of stained-glass windows", width: 1336, height: 2000 },
+  eventTwirl: { url: "/images/events/veil-twirl.jpg", alt: "Yulia laughing as she swirls a sheer red veil, long red hair falling over a black dress", width: 1336, height: 2000 },
+  eventPortrait: { url: "/images/events/portrait-hip.jpg", alt: "Yulia in a lace mask and crown, one hand on her hip, long red hair over a black dress", width: 1336, height: 2000 },
+  eventTarot: { url: "/images/events/tarot-fan.jpg", alt: "Yulia smiling in her lace mask and crown, holding a fan of tarot cards beside her Witchy Portal banner", width: 1336, height: 2000 },
 } as const;
 
 type Img = Pick<Media, "url" | "alt"> & { width?: number | null; height?: number | null; kind?: Media["kind"] };

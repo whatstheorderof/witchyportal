@@ -34,7 +34,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
   return (
     <>
       <JsonLd data={[faqLd(faqs.map((f) => ({ question: f.question, answer: f.answer }))), breadcrumbLd([[t("Contact"), "/contact"]])]} />
-      <PageHero image="cape" eyebrow={t("Contact")} title={t("Send Yulia a message")} intro={tc(contact.responseTime)} />
+      <PageHero image="eventBeckon" eyebrow={t("Contact")} title={t("Send Yulia a message")} intro={tc(contact.responseTime)} />
       <div className="container-page grid gap-16 py-14 lg:grid-cols-[1.3fr_1fr] lg:py-20">
         <section aria-label={t("Enquiry form")} className="card p-6 sm:p-10">
           <EnquiryForm retreats={retreats.map((r) => ({ id: r.id, title: tc(r.title) }))} defaultRetreatId={defaultRetreat} />

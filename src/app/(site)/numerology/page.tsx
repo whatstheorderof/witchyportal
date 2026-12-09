@@ -27,7 +27,7 @@ export default async function NumerologyPage() {
   return (
     <>
       <JsonLd data={[breadcrumbLd([[t("Numerology"), "/numerology"]]), faqLd([{ question: t("How do I calculate my life path number?"), answer: rx(NUM_HOW).split("\n\n")[0] }])]} />
-      <PageHero image="redCandles" eyebrow={t("Numerology")} title={t("Your numbers and what they mean")} intro={t("Find your life path number from your birth date, and the numbers hidden in your name.")} />
+      <PageHero image="eventCandleClose" eyebrow={t("Numerology")} title={t("Your numbers and what they mean")} intro={t("Find your life path number from your birth date, and the numbers hidden in your name.")} />
       <div className="container-page py-14 lg:py-20">
         <div className="max-w-3xl"><Prose text={rx(NUM_INTRO)} lang={L} /></div>
         <div className="mt-10"><NumerologyCalc numbers={numbers} core={core} years={years} /></div>

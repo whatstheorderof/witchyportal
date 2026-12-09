@@ -133,6 +133,7 @@ export default async function AboutPage() {
               </li>
             ))}
           </ul>
+          <Link href="/gallery" className="btn-outline mt-8 inline-flex border-ivory/40 text-ivory hover:bg-ivory/10">{t("See the full gallery")}</Link>
         </div>
       </section>
 

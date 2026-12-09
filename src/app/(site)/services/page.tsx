@@ -12,6 +12,8 @@ import { RetreatPromo } from "@/components/RetreatPromo";
 import { ArrowRight, ExternalIcon } from "@/components/Icons";
 import { getI18n } from "@/i18n/server";
 import { PaymentOptions } from "@/components/PaymentOptions";
+import { PhotoGrid } from "@/components/PhotoGrid";
+import { eventStall } from "@content/gallery";
 import { localeMeta } from "@/i18n/meta";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -38,7 +40,7 @@ export default async function ServicesPage() {
 
   return (
     <>
-      <PageHero image="redSmoke" eyebrow={t("Work with Yulia")} title={t("Spells, readings & guidance")} intro={tc(services.intro)}>
+      <PageHero image="eventPortrait" eyebrow={t("Work with Yulia")} title={t("Spells, readings & guidance")} intro={tc(services.intro)}>
         <div className="mt-7">{contactButtons()}</div>
       </PageHero>
 
@@ -140,8 +142,35 @@ export default async function ServicesPage() {
             </ul>
             <div className="mt-8">{contactButtons()}</div>
           </div>
-          <div className="relative aspect-[911/1024] overflow-hidden rounded-[2rem] rounded-ee-[7rem]">
-            <MediaImage fallback="redCandles" sizes="(min-width:1024px) 40vw, 92vw" />
+          <div className="grid grid-cols-[1.15fr_1fr] gap-3 sm:gap-4">
+            <div className="relative aspect-[2/3] overflow-hidden rounded-[2rem] rounded-ss-[6rem]">
+              <MediaImage fallback="eventTarot" sizes="(min-width:1024px) 22vw, 50vw" className="object-[center_30%]" />
+            </div>
+            <div className="grid gap-3 sm:gap-4">
+              <div className="relative overflow-hidden rounded-[2rem]">
+                <MediaImage fallback="eventCandleClose" sizes="(min-width:1024px) 18vw, 42vw" className="object-[center_25%]" />
+              </div>
+              <div className="relative overflow-hidden rounded-[2rem] rounded-ee-[6rem]">
+                <MediaImage fallback="eventBeckon" sizes="(min-width:1024px) 18vw, 42vw" className="object-[center_35%]" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Live events */}
+      <section id="live-events" className="scroll-mt-24 bg-plum-deep py-14 text-ivory lg:py-20" aria-labelledby="live-events-title">
+        <div className="container-page">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="eyebrow text-blush">{t("Live events")}</p>
+              <h2 id="live-events-title" className="display-md mt-2 text-ivory">{t("Readings at Yulia’s last live event")}</h2>
+              <p className="mt-3 max-w-2xl text-ivory/80">{t("Cards, candles and crystals: Yulia reading tarot for guests at her stall. Want her at your event? Get in touch.")}</p>
+            </div>
+            <Link href="/gallery#live-events" className="btn-outline border-ivory/40 text-ivory hover:bg-ivory/10">{t("See all the photos")}</Link>
+          </div>
+          <div className="mt-10">
+            <PhotoGrid photos={eventStall.slice(0, 6).map((p) => ({ ...p, alt: tc(p.alt) }))} tileClass="aspect-[3/2]" sizes="(min-width:1024px) 30vw, 46vw" />
           </div>
         </div>
       </section>

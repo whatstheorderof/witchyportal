@@ -28,7 +28,7 @@ export default async function CorrespondencesPage() {
   return (
     <>
       <JsonLd data={[breadcrumbLd([[t("Correspondences"), "/correspondences"]])]} />
-      <PageHero image="redCandles" eyebrow={t("Correspondences")} title={t("Crystals, herbs and candle colours")} intro={t("What each one is traditionally used for, and how Yulia works with it. Choose what you need and build your own little ritual.")} />
+      <PageHero image="eventCandle" eyebrow={t("Correspondences")} title={t("Crystals, herbs and candle colours")} intro={t("What each one is traditionally used for, and how Yulia works with it. Choose what you need and build your own little ritual.")} />
       <div className="container-page py-14 lg:py-20">
         <div className="max-w-3xl"><Prose text={rx(CORR_INTRO)} lang={rx.lang} /></div>
         <div className="mt-12">

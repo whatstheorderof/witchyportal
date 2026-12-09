@@ -23,7 +23,7 @@ export default async function QuizzesPage() {
   return (
     <>
       <JsonLd data={breadcrumbLd([[t("Quizzes"), "/quizzes"]])} />
-      <PageHero image="wings" eyebrow={t("Quizzes")} title={t("A little witchy self-discovery")} intro={t("Quick, playful quizzes to learn something about yourself. Your answers stay in your browser.")} />
+      <PageHero image="eventTwirl" eyebrow={t("Quizzes")} title={t("A little witchy self-discovery")} intro={t("Quick, playful quizzes to learn something about yourself. Your answers stay in your browser.")} />
       <div className="container-page py-14 lg:py-20">
         <ul className="grid gap-5 md:grid-cols-2">
           {quizzes.map((q) => (

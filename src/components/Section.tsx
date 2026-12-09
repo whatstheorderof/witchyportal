@@ -29,6 +29,12 @@ const STRIP_FOCUS: Partial<Record<keyof typeof FALLBACK_IMAGES, string>> = {
   hornsPortrait: "object-[center_47%]",
   golden: "object-[center_22%]",
   red: "object-[center_45%]",
+  eventCandle: "object-[center_38%]",
+  eventCandleClose: "object-[center_30%]",
+  eventBeckon: "object-[center_40%]",
+  eventTwirl: "object-[center_30%]",
+  eventPortrait: "object-[center_25%]",
+  eventTarot: "object-[center_30%]",
 };
 
 export function PageHero({ eyebrow, title, intro, children, image }: { eyebrow?: string; title: string; intro?: string; children?: React.ReactNode; image?: keyof typeof FALLBACK_IMAGES }) {
