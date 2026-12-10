@@ -11,6 +11,7 @@ import { db } from "@/db";
 import * as s from "@/db/schema";
 import { requireAdmin, startSession, endSession } from "@/lib/auth";
 import { verifyPassword } from "@/lib/password";
+import { isAutomated } from "@/lib/bot";
 import { fieldErrors, type FormState } from "@/lib/forms";
 import { parseMoney, CURRENCIES } from "@/lib/money";
 import { fromDateTimeLocal } from "@/lib/dates";
@@ -58,6 +59,7 @@ async function uniqueSlug<T extends { slug: string }>(base: string, exists: (slu
 /* ------------------------------------------------------------------ */
 
 export async function login(_: FormState, fd: FormData): Promise<FormState> {
+  if (await isAutomated()) return fail("Sign-in could not be checked. Please reload the page and try again.");
   const email = str(fd, "email").toLowerCase();
   const password = String(fd.get("password") ?? "");
   const h = await headers();

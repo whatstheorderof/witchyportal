@@ -12,16 +12,18 @@ import { getSetting } from "@/lib/settings";
 import { retreatEmailOf } from "@/lib/contact-links";
 import { getI18n, type T } from "@/i18n/server";
 import { msg } from "@/i18n/config";
+import { isAutomated } from "@/lib/bot";
 
 const trErrors = (t: T, e: Record<string, string>) => Object.fromEntries(Object.entries(e).map(([k, v]) => [k, t(v)]));
 
-const isBot = (fd: FormData) => Boolean(fd.get("company")); // honeypot
+/** Hidden "company" field (honeypot) or Vercel BotID says it is a bot: pretend it worked and do nothing. */
+const isBot = async (fd: FormData) => Boolean(fd.get("company")) || (await isAutomated());
 
 const uuidOrEmpty = z.union([z.string().uuid(), z.literal("")]).optional().transform((v) => v || null);
 
 export async function subscribe(_: FormState, fd: FormData): Promise<FormState> {
   const { t } = await getI18n();
-  if (isBot(fd)) return { ok: true, message: t("Thank you — you're on the list.") };
+  if (await isBot(fd)) return { ok: true, message: t("Thank you — you're on the list.") };
   const parsed = z
     .object({
       email: emailSchema,
@@ -50,7 +52,7 @@ export async function subscribe(_: FormState, fd: FormData): Promise<FormState> 
 export async function sendEnquiry(_: FormState, fd: FormData): Promise<FormState> {
   const values = Object.fromEntries(["name", "email", "topic", "message", "retreatId"].map((k) => [k, String(fd.get(k) ?? "")]));
   const { t, locale } = await getI18n();
-  if (isBot(fd)) return { ok: true, message: t("Thank you — your message has been sent.") };
+  if (await isBot(fd)) return { ok: true, message: t("Thank you — your message has been sent.") };
   const parsed = z
     .object({
       name: z.string().trim().min(1, msg("Please tell us your name")).max(120),
@@ -86,7 +88,7 @@ export async function sendEnquiry(_: FormState, fd: FormData): Promise<FormState
 export async function joinWaitlist(_: FormState, fd: FormData): Promise<FormState> {
   const values = Object.fromEntries(["name", "email", "note", "retreatId", "departureId"].map((k) => [k, String(fd.get(k) ?? "")]));
   const { t, tc, locale } = await getI18n();
-  if (isBot(fd)) return { ok: true, message: t("You're on the waitlist.") };
+  if (await isBot(fd)) return { ok: true, message: t("You're on the waitlist.") };
   const parsed = z
     .object({
       name: z.string().trim().min(1, msg("Please tell us your name")).max(120),

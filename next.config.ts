@@ -56,6 +56,24 @@ const nextConfig: NextConfig = {
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
         ],
       },
+      // Let Vercel's CDN keep public pages for 15 minutes (and serve a stale copy for up to an hour
+      // while it refreshes in the background), so repeat visits and crawlers don't each render the
+      // page again. Pages are the same for everyone: the language is in the URL and personal things
+      // (saved chart, favourites, journal) live in the browser. Admin edits show within ~15 minutes;
+      // a new deployment clears the cache. Not for previews (?preview=1) or signed-in admins.
+      {
+        source: "/:path*",
+        missing: [
+          { type: "query", key: "preview" },
+          { type: "cookie", key: "wp_admin" },
+        ],
+        headers: [{ key: "Vercel-CDN-Cache-Control", value: "max-age=900, stale-while-revalidate=3600" }],
+      },
+      // Never cache these (a later rule wins over the one above).
+      ...["/admin/:path*", "/api/:path*", "/booking/:path*", "/retreats/:slug/book", "/:lang/retreats/:slug/book", "/:lang/booking/:path*"].map((source) => ({
+        source,
+        headers: [{ key: "Vercel-CDN-Cache-Control", value: "no-store" }],
+      })),
     ];
   },
 };
