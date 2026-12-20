@@ -52,10 +52,19 @@ const nextConfig: NextConfig = {
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          // Public pages may be framed by this site and by Whop (the Website Embed app in Yulia's
+          // Whop store shows witchyportal.org inside Whop). Admin and API stay same-origin only (below).
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self' https://whop.com https://*.whop.com" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
         ],
       },
+      ...["/admin/:path*", "/api/:path*"].map((source) => ({
+        source,
+        headers: [
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+        ],
+      })),
       // Let Vercel's CDN keep public pages for 15 minutes (and serve a stale copy for up to an hour
       // while it refreshes in the background), so repeat visits and crawlers don't each render the
       // page again. Pages are the same for everyone: the language is in the URL and personal things
