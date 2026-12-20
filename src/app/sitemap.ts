@@ -20,6 +20,8 @@ const STATIC: [string, Entry["changeFrequency"], number][] = [
   ["/services", "monthly", 0.8],
   ["/about", "monthly", 0.8],
   ["/gallery", "monthly", 0.6],
+  ["/yule", "weekly", 0.7],
+  ...Array.from({ length: 12 }, (_, i) => [`/yule/night-${i + 1}`, "yearly", 0.6] as [string, Entry["changeFrequency"], number]),
   ["/tarot", "daily", 0.8],
   ["/moon", "daily", 0.8],
   ["/birth-chart", "monthly", 0.9],

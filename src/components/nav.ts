@@ -22,6 +22,7 @@ export const starsNav = [
 
 export const discoverNav = [
   ...starsNav.slice(1),
+  { href: "/yule", label: msg("Yule"), blurb: msg("The twelve nights of midwinter, a ritual for each.") },
   { href: "/tarot", label: msg("Tarot"), blurb: msg("Card of the day, and draw your own.") },
   { href: "/journal", label: msg("Your journal"), blurb: msg("Tarot pulls, dreams and Moon intentions, private to you.") },
   { href: "/dream-dictionary", label: msg("Dream dictionary"), blurb: msg("What your dreams mean, symbol by symbol.") },

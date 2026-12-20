@@ -24,6 +24,8 @@ import { MoonGlyph } from "@/components/MoonGlyph";
 import { YourDay } from "@/components/stars/YourDay";
 import { getI18n } from "@/i18n/server";
 import { getReadings } from "@/i18n/readings";
+import { YuleTonight } from "@/components/yule/YuleTonight";
+import { YULE_NIGHTS } from "@/lib/astro/text/stars/yule";
 import { localeMeta } from "@/i18n/meta";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -106,6 +108,9 @@ export default async function HomePage() {
           <RetreatBookingCard retreat={featured} />
         </section>
       )}
+
+      {/* YULE — only shows from 10 to 31 December (worked out in the browser) */}
+      <div className="container-page pt-8"><YuleTonight variant="banner" nights={rx.deep(YULE_NIGHTS).map((n) => ({ title: n.title, summary: n.summary, day: n.day }))} /></div>
 
       {/* TODAY'S MAGIC */}
       <section aria-label={t("Today's magic")} className="container-page grid gap-3 pt-8 sm:grid-cols-2">
