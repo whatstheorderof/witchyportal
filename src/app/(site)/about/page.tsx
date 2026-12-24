@@ -106,6 +106,10 @@ export default async function AboutPage() {
             <a href="https://www.youtube.com/shorts/aZITy31NNWA" target="_blank" rel="noopener noreferrer" className="btn-outline mt-6">
               {t("Watch Yulia talk about the win")} <ArrowRight />
             </a>
+            <Link href="/press" className="mt-6 flex items-center gap-4 rounded-2xl border border-line p-4 transition hover:bg-ivory-deep">
+              <Image src="/images/press/pink-pr-divine-feminine-award-2026.jpg" alt="" width={56} height={65} className="h-16 w-14 rounded-lg object-cover object-top" />
+              <span><span className="block text-xs uppercase tracking-[0.15em] text-plum-soft">{t("In the press")}</span><span className="block font-display text-xl text-plum">{t("The Divine Feminine Award 2026")}</span><span className="block text-sm text-muted">PINK PR Magazine</span></span>
+            </Link>
           </div>
           <ul className="grid aspect-[6/5] grid-cols-2 grid-rows-2 gap-3 sm:gap-4">
             {[

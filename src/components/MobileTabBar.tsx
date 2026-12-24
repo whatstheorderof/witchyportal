@@ -22,6 +22,8 @@ const MORE_ITEMS = [
   ...discoverNav,
   { href: "/watch", label: msg("Watch"), blurb: msg("Witchy TV: all of Yulia's videos.") },
   { href: "/about", label: msg("About Yulia"), blurb: msg("Her story and why she hosts retreats.") },
+  { href: "/gallery", label: msg("Gallery"), blurb: msg("Yulia at live events, on stage and by the sea.") },
+  { href: "/press", label: msg("Press"), blurb: msg("Awards, features and interviews.") },
   { href: "/socials", label: msg("Socials"), blurb: msg("Yulia on Instagram, YouTube and Etsy.") },
   { href: "/favourites", label: msg("Your favourites"), blurb: msg("Tips, articles and videos you've saved.") },
   { href: "/contact", label: msg("Contact"), blurb: msg("Questions, enquiries and collaborations.") },

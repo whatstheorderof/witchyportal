@@ -67,6 +67,9 @@ async function fromContentFiles() {
   for (const c of craft) addAll(c.alt);
   const { eventPhotos } = await import(path.join(ROOT, "content/gallery.ts"));
   for (const p of eventPhotos) addAll(p.alt);
+  const { press } = await import(path.join(ROOT, "content/press.ts"));
+  for (const p of press) { addAll(p.title); addAll(p.headline); addAll(p.image.alt); addAll(p.summary); addAll(p.highlights); } // quotes stay in Yulia's words
+
   const { socials } = await import(path.join(ROOT, "content/socials.ts"));
   for (const s of socials) { addAll(s.label); addAll(s.description); }
   const { testimonials } = await import(path.join(ROOT, "content/testimonials.ts"));

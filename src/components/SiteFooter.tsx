@@ -37,6 +37,8 @@ export async function SiteFooter() {
               {primaryNav.map((i) => <li key={i.href}><Link className="text-ivory/80 hover:text-ivory" href={i.href}>{t(i.label)}</Link></li>)}
               <li><Link className="text-ivory/80 hover:text-ivory" href="/watch">{t("Watch")}</Link></li>
               <li><Link className="text-ivory/80 hover:text-ivory" href="/testimonials">{t("Testimonials")}</Link></li>
+              <li><Link className="text-ivory/80 hover:text-ivory" href="/gallery">{t("Gallery")}</Link></li>
+              <li><Link className="text-ivory/80 hover:text-ivory" href="/press">{t("Press")}</Link></li>
               <li><Link className="text-ivory/80 hover:text-ivory" href="/socials">{t("Socials")}</Link></li>
               <li><Link className="text-ivory/80 hover:text-ivory" href="/favourites">{t("Your favourites")}</Link></li>
             </ul>

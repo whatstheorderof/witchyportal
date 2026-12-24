@@ -50,6 +50,7 @@ export const shortcutGroups = [
       { href: "/services", label: msg("Work with Yulia"), blurb: msg("Spells, readings, astrology and party hire.") },
       { href: "/about", label: msg("About Yulia"), blurb: msg("Her story and why she hosts retreats.") },
       { href: "/gallery", label: msg("Gallery"), blurb: msg("Yulia at live events, on stage and by the sea.") },
+      { href: "/press", label: msg("Press"), blurb: msg("Awards, features and interviews.") },
       { href: "/watch", label: msg("Watch"), blurb: msg("Witchy TV — all of Yulia's videos.") },
       { href: "/birth-chart", label: msg("Birth Chart"), blurb: msg("Your full natal chart and written report, free.") },
     ],
